@@ -1,0 +1,19 @@
+name: Hello CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  hello-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: First step
+        run: echo "Starting CI pipeline"
+      - name: Second step
+        run: echo "CI Pipeline Completed"
