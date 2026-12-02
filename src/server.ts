@@ -2,6 +2,8 @@ import express from "express";
 import { pool } from "./config/database.js";
 import taskRoutes from "./routes/taskRoutes.js";
 
+// Testing the feature/ci-test
+
 pool.query("SELECT NOW()")
     .then(result => {
         console.log("Database connected:", result.rows[0]);
