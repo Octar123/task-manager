@@ -1,4 +1,4 @@
-name: Hello CI
+name: Taskflow CI
 
 on:
   push:
@@ -10,10 +10,24 @@ on:
       - main
 
 jobs:
-  hello-job:
+  backend-checks:
     runs-on: ubuntu-latest
+
     steps:
-      - name: First step
-        run: echo "Starting CI pipeline"
-      - name: Second step
-        run: echo "CI Pipeline Completed"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typescript validation
+        run: npm run typecheck
+
+      - name: Build application
+        run: npm run build
