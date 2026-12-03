@@ -1,4 +1,24 @@
 services:
+  api:
+    image: taskflow-api:1.0
+    container_name: taskflow-api
+    restart: unless-stopped
+
+    ports:
+      - "3001:3000"
+
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: taskflow_user
+      DB_PASSWORD: taskflow_dev_password
+      DB_NAME: taskflow
+
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: postgres:17-alpine
     container_name: taskflow-db

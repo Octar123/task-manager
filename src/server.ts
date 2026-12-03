@@ -1,6 +1,10 @@
 import express from "express";
 import { pool } from "./config/database.js";
 import taskRoutes from "./routes/taskRoutes.js";
+import "dotenv/config";
+
+// Testing the feature/ci-test
+const PORT = Number(process.env.PORT) || 3000; 
 
 // Testing the feature/ci-test
 
@@ -36,6 +40,6 @@ app.get("/", (req, res) => {
 });
 
 
-app.listen(3000, () => {
-    console.log("Server running on port 3000 and http://localhost:3000");
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT} and http://localhost:${PORT}`);
 })
