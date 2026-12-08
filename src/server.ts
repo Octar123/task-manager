@@ -1,6 +1,7 @@
 import express from "express";
 import { pool } from "./config/database.js";
 import taskRoutes from "./routes/taskRoutes.js";
+import healthRoutes from "./routes/healthRoutes.js";
 import "dotenv/config";
 
 // Testing the feature/ci-test
@@ -34,6 +35,7 @@ app.use((req, res, next) => {
 });
 
 app.use("/api/tasks", taskRoutes);
+app.use("/health", healthRoutes);
 
 app.get("/", (req, res) => {
     res.send("Welcome to Taskflow API");

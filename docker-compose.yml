@@ -1,5 +1,6 @@
 services:
   api:
+    build: .
     image: taskflow-api:1.0
     container_name: taskflow-api
     restart: unless-stopped
