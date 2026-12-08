@@ -1,42 +1,50 @@
-services:
-  api:
-    image: ghcr.io/octar123/task-manager:latest
-    container_name: taskflow-prod-api
-    restart: unless-stopped
+  services:
+    api:
+      image: ghcr.io/octar123/task-manager:latest
+      container_name: taskflow-prod-api
+      restart: unless-stopped
 
-    ports:
-      - "3002:3000"
+      environment:
+        PORT: 3000
+        DB_HOST: db
+        DB_PORT: 5432
+        DB_USER: taskflow_user
+        DB_PASSWORD: taskflow_prod_password
+        DB_NAME: taskflow_prod
 
-    environment:
-      PORT: 3000
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_USER: taskflow_user
-      DB_PASSWORD: taskflow_prod_password
-      DB_NAME: taskflow_prod
+      depends_on:
+        db:
+          condition: service_healthy
 
-    depends_on:
-      db:
-        condition: service_healthy
+    db:
+      image: postgres:17-alpine
+      container_name: taskflow-prod-db
+      restart: unless-stopped
 
-  db:
-    image: postgres:17-alpine
-    container_name: taskflow-prod-db
-    restart: unless-stopped
+      environment:
+        POSTGRES_USER: taskflow_user
+        POSTGRES_PASSWORD: taskflow_prod_password
+        POSTGRES_DB: taskflow_prod
 
-    environment:
-      POSTGRES_USER: taskflow_user
-      POSTGRES_PASSWORD: taskflow_prod_password
-      POSTGRES_DB: taskflow_prod
+      volumes:
+        - taskflow_prod_data:/var/lib/postgresql/data
 
-    volumes:
-      - taskflow_prod_data:/var/lib/postgresql/data
+      healthcheck:
+        test: ["CMD-SHELL", "pg_isready -U taskflow_user -d taskflow_prod"]
+        interval: 5s
+        timeout: 5s
+        retries: 5
 
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U taskflow_user -d taskflow_prod"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+    nginx:
+      image: nginx:alpine
+      container_name: taskflow-prod-nginx
+      restart: unless-stopped
+      ports:
+        - "8080:80"
+      volumes:
+        - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      depends_on:
+        - api
 
-volumes:
-  taskflow_prod_data:
+  volumes:
+    taskflow_prod_data:
