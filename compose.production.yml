@@ -1,6 +1,6 @@
 services:
   api-blue:
-    image: ghcr.io/octar123/task-manager:latest
+    image: ghcr.io/octar123/task-manager:sha-e8919352f370d7112014753345ba9a238fb7b742
     container_name: taskflow-prod-api-blue
     restart: unless-stopped
     environment:
