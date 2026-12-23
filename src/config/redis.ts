@@ -1,0 +1,21 @@
+import { createClient } from "redis";
+
+const redisClient = createClient({
+    url: process.env.REDIS_URL || 'redis://redis:6379',
+});
+
+redisClient.on('error', (err: Error) => {
+    console.error('Redis Client Error:', err);
+});
+
+redisClient.on('connect', () => {
+    console.log('Connected to Redis');
+});
+
+export async function connectRedis(): Promise<void> {
+    if(!redisClient.isOpen){
+        await redisClient.connect();
+    }
+}
+
+export default redisClient;

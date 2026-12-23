@@ -15,7 +15,7 @@ services:
         condition: service_healthy
 
   api-green:
-    image: ghcr.io/octar123/task-manager:latest
+    image: ghcr.io/octar123/task-manager:sha-064e1f9ef6e00126ac3b4c26c1312dd4c05d9835
     container_name: taskflow-prod-api-green
     restart: unless-stopped
     environment:

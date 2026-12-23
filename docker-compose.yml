@@ -15,10 +15,13 @@ services:
       DB_USER: taskflow_user
       DB_PASSWORD: taskflow_dev_password
       DB_NAME: taskflow
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
 
     depends_on:
       db:
         condition: service_healthy
+      jaeger:
+        condition: service_started
 
   db:
     image: postgres:17-alpine
@@ -40,6 +43,29 @@ services:
       test: ["CMD-SHELL", "pg_isready -U taskflow_user -d taskflow"]
       interval: 5s
       timeout: 5s
+      retries: 5
+
+  jaeger:
+    image: jaegertracing/jaeger:latest
+    container_name: taskflow-jaeger
+    restart: unless-stopped
+
+    environment:
+      JAEGeR_LISTEN_HOST: 0.0.0.0
+
+    ports:
+      - "16686:16686"
+      - "4318:4318"
+      - "4317:4317"
+
+  redis:
+    image: redis:7-alpine
+    container_name: taskflow-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
       retries: 5
 
 volumes:

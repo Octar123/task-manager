@@ -1,21 +1,38 @@
 import type { Request, Response } from "express";
-import { checkDatabaseConnection } from "../services/healthService.js";
+import { checkDatabaseConnection, checkRedisConnection } from "../services/healthService.js";
 
-export const checkDatabaseConnectionController = async (_req:Request, res:Response) => {
+export const checkHealthController = async (_req:Request, res:Response) => {
     try{
 
         await checkDatabaseConnection();
+
+        if(checkRedisConnection()){
+            res.status(200).json({
+                status: "healthy",
+                services: {
+                    database: "connected",
+                    redis: "connected"
+                }
+            });
+        }else{
+            res.status(200).json({
+                status: "degraded",
+                services: {
+                    database: "connected",
+                    redis: "disconnected"
+                }
+            })
+        }
         
-        res.status(200).json({
-            status: "healthy",
-            database: "connected"
-        });
     } catch(error) {
         console.error("Error Connecting Database:", error);
 
         res.status(503).json({
             status: "unhealthy",
-            database: "disconnected"
+            services: {
+                database: "disconnected",
+                redis: "disconnected"
+            }
         })
     }
 }

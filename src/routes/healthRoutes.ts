@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { checkDatabaseConnectionController } from "../controllers/healthController.js";
+import { checkHealthController } from "../controllers/healthController.js";
 
 const router = Router();
 
-router.get("/", checkDatabaseConnectionController);
+router.get("/", checkHealthController);
 
 export default router;
